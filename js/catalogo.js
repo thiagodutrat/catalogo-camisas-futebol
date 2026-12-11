@@ -476,7 +476,9 @@ const BADGES = ["Mais Vendida", "Lançamento", "Oferta", "Novidade", "Esgotado"]
   }
 
   function getWhatsAppLink(text) {
-      const base = "https://wa.me/" + getWhatsAppNumber();
+      const number = getWhatsAppNumber();
+      if (!number) return "";
+      const base = "https://wa.me/" + number;
       return text ? base + "?text=" + encodeURIComponent(text) : base;
   }
 
