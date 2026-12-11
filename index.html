@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" id="meta-theme-color" content="#090d16">
+
+    <title id="meta-title">Catálogo de Camisas de Futebol</title>
+
+
+
+    <meta name="description" id="meta-description"
+        content="Catálogo demonstrativo de camisas de futebol com busca, filtros, tamanhos e sacola.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" id="meta-og-site" content="Catálogo de Camisas">
+    <meta property="og:title" id="meta-og-title" content="Catálogo de Camisas de Futebol">
+    <meta property="og:description" id="meta-og-description"
+        content="Catálogo demonstrativo de camisas de futebol com busca, filtros, tamanhos e sacola.">
+
+
+
+
+    <meta property="og:locale" content="pt_BR">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" id="meta-tw-title" content="Catálogo de Camisas de Futebol">
+    <meta name="twitter:description" id="meta-tw-description"
+        content="Catálogo demonstrativo de camisas de futebol com busca, filtros, tamanhos e sacola.">
+
+
+    <!-- Google Fonts para Tipografia Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons via CDN para ícones limpos e profissionais -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+
+
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-logo" id="splash-logo">
+            <div class="splash-outer-ring"></div>
+            <div class="splash-inner-ball">
+                <svg viewBox="0 0 24 24"
+                    style="width: 42px; height: 42px; fill: none; stroke: #10b981; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(16,185,129,0.3));">
+                    <circle cx="12" cy="12" r="10" />
+                    <polygon points="12,7.5 16.3,10.6 14.7,15.6 9.3,15.6 7.7,10.6" fill="#10b981" fill-opacity="0.2" />
+                    <line x1="12" y1="7.5" x2="12" y2="2" />
+                    <line x1="16.3" y1="10.6" x2="21.5" y2="8.9" />
+                    <line x1="14.7" y1="15.6" x2="17.9" y2="20.1" />
+                    <line x1="9.3" y1="15.6" x2="6.1" y2="20.1" />
+                    <line x1="7.7" y1="10.6" x2="2.5" y2="8.9" />
+                </svg>
+            </div>
+        </div>
+        <div class="splash-name" id="splash-name">Carregando...</div>
+        <div class="splash-dots"><span></span><span></span><span></span></div>
+    </div>
+    <script src="js/splash.js"></script>
+
+
+    <!-- Canvas para Background Interativo de Bolhas/Partículas -->
+    <canvas id="interactive-bg-canvas"
+        style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -2;"></canvas>
+
+    <!-- Toast Notificação -->
+    <div id="toast" class="toast">
+        <i data-lucide="check-circle-2"></i> <span id="toast-text">Salvo!</span>
+    </div>
+
+    <div id="app">
+        <!-- Seletores de Idioma/Moeda/Tamanho -->
+        <div id="client-controls-root"></div>
+        <!-- Header -->
+        <div class="header-container">
+            <div id="header-root"></div>
+        </div>
+
+        <!-- Trust Banner -->
+        <div id="trust-banner-root" class="trust-banner"></div>
+
+        <!-- Filtros e Busca -->
+        <div class="categories-wrap">
+            <div class="categories-nav-wrapper">
+                <button class="categories-nav-btn prev" onclick="scrollCategories(-200)">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+                <div id="categories-root" class="categories-container"></div>
+                <button class="categories-nav-btn next" onclick="scrollCategories(200)">
+                    <i data-lucide="chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="search-wrap">
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input id="search-input" placeholder="Buscar por time, modelo..." oninput="updateSearch(this.value)">
+            </div>
+            <div id="count-root" class="count-indicator"></div>
+        </div>
+
+        <!-- Carrossel de Novidades/Lançamentos -->
+        <div id="carousel-root" class="carousel-section-container" style="display: none;"></div>
+
+        <!-- Grid de Camisas -->
+        <div id="grid-root" class="grid">
+            <!-- Skeleton inicial enquanto carrega -->
+            <div id="skeleton-container" class="skeleton-grid" style="display:contents">
+                ${[1,2,3,4,5,6].map(() => `
+                <div class="skeleton-card">
+                    <div class="skeleton-img"></div>
+                    <div class="skeleton-body">
+                        <div class="skeleton-line title"></div>
+                        <div class="skeleton-line sub"></div>
+                        <div class="skeleton-line price"></div>
+                    </div>
+                </div>`).join('')}
+            </div>
+        </div>
+
+        <!-- Rodapé -->
+        <div id="footer-root" class="footer"></div>
+    </div>
+
+    <!-- SISTEMA DE MODAIS (SEMPRE NO DOM PARA ANIMAÇÃO) -->
+
+    <!-- Modal Detalhes -->
+    <div id="detail-modal" class="modal-bg" onclick="closeModal('detail-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('detail-modal')"><i data-lucide="x"></i></button>
+            <div id="detail-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Camisa -->
+    <div id="edit-shirt-modal" class="modal-bg" onclick="closeModal('edit-shirt-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('edit-shirt-modal')"><i data-lucide="x"></i></button>
+            <div id="edit-shirt-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Perfil -->
+    <div id="edit-seller-modal" class="modal-bg" onclick="closeModal('edit-seller-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('edit-seller-modal')"><i data-lucide="x"></i></button>
+            <div id="edit-seller-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Modal Ajustes/Tema -->
+    <div id="settings-modal" class="modal-bg" onclick="closeModal('settings-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('settings-modal')"><i data-lucide="x"></i></button>
+            <div id="settings-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Modal Sacola de Compras -->
+    <div id="cart-modal" class="modal-bg" onclick="closeModal('cart-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('cart-modal')"><i data-lucide="x"></i></button>
+            <div id="cart-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Botão Flutuante da Sacola -->
+    <button id="floating-cart-btn" class="floating-cart" onclick="openCart()">
+        <i data-lucide="shopping-bag"></i>
+        <span class="cart-badge" id="cart-badge-count">0</span>
+    </button>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox-modal" class="lightbox-bg" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()"><i data-lucide="x"></i></button>
+        <button class="lightbox-nav-btn prev" onclick="event.stopPropagation(); changeLightboxImage(-1)">‹</button>
+        <div class="lightbox-content" onclick="closeLightbox()">
+            <img id="lightbox-img" class="lightbox-img" src="" alt=""
+                onclick="event.stopPropagation(); toggleLightboxZoom()" ontouchstart="handleLightboxTouchStart(event)"
+                ontouchend="handleLightboxTouchEnd(event)">
+        </div>
+        <button class="lightbox-nav-btn next" onclick="event.stopPropagation(); changeLightboxImage(1)">›</button>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/catalogo.js"></script>
+
+
+
+
+    <div id="admin-login-modal">
+        <div class="login-card">
+            <div class="login-title">&#128274; Acesso Admin</div>
+            <p class="login-subtitle" id="login-subtitle">Digite a senha para liberar as edições do catálogo.</p>
+            <div class="login-field" id="login-email-field" style="display:none;">
+                <label>E-mail</label>
+                <input type="email" id="login-email" placeholder="voce@exemplo.com" autocomplete="username"
+                    onkeydown="if(event.key==='Enter') document.getElementById('login-password').focus()">
+            </div>
+            <div class="login-field">
+                <label>Senha</label>
+                <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"
+                    onkeydown="if(event.key==='Enter') confirmLogin()">
+            </div>
+            <div id="login-error"></div>
+            <button class="btn-login-confirm" id="login-confirm-btn" onclick="confirmLogin()">Entrar</button>
+            <button class="btn-login-cancel"
+                onclick="document.getElementById('admin-login-modal').classList.remove('active')">Cancelar</button>
+        </div>
+    </div>
+
+    <script src="js/login.js"></script>
+
+</body>
+
+</html>
